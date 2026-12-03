@@ -190,8 +190,40 @@ A `banner.theme` in their configuration is fine to leave alone. Themes and expli
 the theme supplies the shape, the colours override its palette. Verified on a site using
 `autumn-neutral`.
 
-Keep their position, their language and their consent settings. The joke is in the colours and the
-captions, not in changing how their banner behaves.
+Keep their language and their consent settings. The joke is in the colours and the captions, not in
+changing how their banner behaves.
+
+### Layout: position and width are tools for fitting
+
+Start from their own `banner.position`. You may change the position or the width **in the preview** if
+the festive version does not fit, for example when captions are clipped, the heading wraps badly or the
+card is cramped. Say in one line what you changed and that their live banner is unaffected.
+
+What each position gives on the classic renderer (from the Cookie Solution's own stylesheet, core
+1.111.1, read 2026-12-03; not verified on the new UI):
+
+| `banner.position` | Desktop (≥992px) | Below 992px | Buttons |
+|---|---|---|---|
+| `float-bottom-center`, `float-top-center` | Floating card 992px wide | Full width | One row |
+| `bottom`, `top` | Edge-to-edge bar, content 992px wide | Full width | One row |
+| `float-center` | 480px card, centred | 480px from 640px up, full width below | Stacked, full width |
+| `float-bottom-left/right`, `float-top-left/right` | 480px corner card | As `float-center` | Stacked, full width |
+
+- **Need more room for the copy and the row of buttons:** move to a 992px position
+  (`float-bottom-center` or `float-top-center`) or a bar.
+- **Captions too long for a row:** a 480px position stacks the buttons full width, which often fits
+  long taglines better than a wide row.
+- **`float-center` is not the large one.** It is 480px, only centred.
+- **Width on the classic renderer** can be adjusted in the preview's `<style>` (and the site stylesheet)
+  through `#iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-container { width: … }`. Use relative or
+  capped values such as `min(640px, 100%)`, never a fixed width wider than a phone.
+- **On the new UI (`useUIModule: true`)** CSS cannot reach the banner, so position is the only layout
+  lever. Shorter captions are the other one.
+- `banner.backgroundOverlay: true` dims the page behind the banner and blocks scrolling. It is an
+  option to offer, not a default.
+- `position` is not gated by Full customization.
+
+Whichever layout you end with, it has to pass the fit check in step 3.
 
 Offer taglines, do not impose one. The tagline is what they will be judged on, so ask what they want
 it to say, and give two or three options if they have no idea. The best ones map a carol onto what the
@@ -202,6 +234,10 @@ button actually does, rather than just sounding festive:
 | Accept | 🔔 Jingle all the way · Accept all the gifts · Unwrap everything |
 | Reject | Silent night, please · Just coal, thanks · Bah, humbug |
 | Customize | ❄️ Deck my settings · Check the list twice · Pick your gifts |
+
+Keep each caption to about 22 characters, emoji included. Longer ones get clipped or wrap awkwardly on
+the button. See "Buttons must fit their captions" in
+[references/preview-page.md](references/preview-page.md).
 
 Treat these as a starting bank, not a menu to read out. A tagline the user invents is better than one
 from this table, and the funniest results so far have come from pushing them to write their own.
@@ -247,6 +283,10 @@ customization has every customization discarded by the renderer, falling back to
 blue buttons. The preview page declares the entitlement itself, so the festive banner actually
 renders.
 
+**The page is one self-contained file that works when double-clicked.** Do not load images or other
+assets from disk or through JavaScript, because they fail from `file://`. Inline any image as `<svg>`
+or a `data:` URI, or leave it out. Size all text in relative units. Details are in the reference.
+
 Write the page next to the user's work, not in a temp directory: the current working directory is
 fine, named something obvious like `christmas-banner-preview.html`. They need to find it again to
 screenshot it.
@@ -268,6 +308,20 @@ shadow-DOM renderer draws a legitimate "Notice" tab on a correct render.
 - No banner at all: the script did not load, usually an embedded preview pane rather than a real
   browser.
 - Banner correct but a caption missing: see the customize-button note in step 2.
+- Any text clipped or overflowing: see the fit check below.
+- A broken-image icon or alt text: an asset was loaded from disk. Inline it or remove it.
+
+**The "Created with iubenda" badge must be visible.** It is mandatory on every preview: never white-label,
+hide, cover or crop it, even when asked. Confirm it at both widths with the badge check in
+[references/preview-page.md](references/preview-page.md). A missing badge is a failed preview, the
+same as a clipped caption.
+
+**Run the fit check before handing anything over.** Check the banner at about 375px and about 1440px wide:
+measure it with the script in [references/preview-page.md](references/preview-page.md) ("The fit
+check") if you can drive the browser, otherwise from a screenshot. No caption, heading or paragraph
+may be clipped, cut off by a button edge or pushed off screen. If something overflows, shorten the
+text first, then change the position or width (see "Layout" in step 2), then check again. If you
+cannot check at all, tell the user to check those two widths themselves rather than calling it done.
 
 Read the body text colour off the rendered page and check it against the card. If it is near-white on
 a light card, `textColor` did not take; fix it before handing anything over.
@@ -298,6 +352,8 @@ Close with how to enter the contest, in one line:
 
 > Screenshot the preview and post it on LinkedIn, tagging iubenda and adding #iubendachristmas or #iubendaxmas.
 
+Remind them the screenshot must include the whole banner with the "Created with iubenda" badge.
+
 ## Plan limits
 
 If any call returns an upgrade or plan error, say the item is not included in the site's current plan
@@ -313,6 +369,8 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 | Writes | Never a Cookie Solution. `create_site` is allowed and is offered as an option |
 | Starting point | Their real banner from `get_cookie_solution` |
 | Background | Light |
+| Layout | Their position by default. Change position or width in the preview if the text does not fit |
+| Fit check | Measured at ~375px and ~1440px, no overflow, before handing over |
 | Heading | `<h2>` inside `banner.content`, not `banner.title` |
 | Body text color | Always set `banner.textColor` dark, on a light background |
 | Where the tagline lives | The button captions |
@@ -320,7 +378,7 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 | Buttons to recolour | Every one their banner shows, the 4th included |
 | Entitlement | Declared by the preview page, or nothing renders |
 | `useUIModule: true` | New UI: extra colour keys, no custom CSS, site stylesheet cannot reach it |
-| iubenda badge | Stays on in the preview |
+| "Created with iubenda" badge | Mandatory. Never white-labelled, hidden or cropped. Checked at both widths |
 
 ## Common mistakes
 
@@ -337,4 +395,10 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 - Recolouring three buttons when their banner shows four.
 - Festive captions in one language on a multi-language site.
 - A dark background with no stylesheet, which ships failing contrast from a compliance company.
-- Stripping the iubenda badge from the preview.
+- Stripping, hiding or cropping the "Created with iubenda" badge, or handing over without checking it
+  rendered.
+- Loading images from local files or through JavaScript, which break when the page is opened from
+  disk.
+- Fixed `px` font sizes or long captions on the buttons, which clip the tagline.
+- Handing over a preview without measuring it for overflow, or "fixing" overflow by shrinking text
+  instead of changing position, width or caption length.

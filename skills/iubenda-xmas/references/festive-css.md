@@ -96,14 +96,26 @@ Verified in the iubenda MCP demo preview on 2026-11-24 against the live Cookie S
   text-decoration: underline !important;
 }
 
-/* Buttons: pill, uppercase, with a little lift on hover */
+/* Buttons: pill, uppercase, with a little lift on hover.
+   Relative sizes, wrapping allowed: festive captions are long and must never be clipped. */
+#iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-opt-group,
+#iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-opt-group > div {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 0.5rem !important;
+}
+
 #iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-opt-group button {
   border-radius: 100px !important;
   text-transform: uppercase !important;
   font-weight: 600 !important;
-  font-size: 13px !important;
-  letter-spacing: 0.4px !important;
-  padding: 11px 22px !important;
+  font-size: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem) !important;
+  letter-spacing: 0.03em !important;
+  line-height: 1.25 !important;
+  padding: 0.75em 1.5em !important;
+  white-space: normal !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
   border: 0 !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease !important;
 }
