@@ -292,6 +292,12 @@ Then close on what `get_pricing_package` returned:
 
 State the upgrade once and move on. Do not oversell it.
 
+## Step 5: hand it over
+
+Close with how to enter the contest, in one line:
+
+> Screenshot the preview and post it on LinkedIn, tagging iubenda and adding #iubendachristmas or #iubendaxmas.
+
 ## Plan limits
 
 If any call returns an upgrade or plan error, say the item is not included in the site's current plan
