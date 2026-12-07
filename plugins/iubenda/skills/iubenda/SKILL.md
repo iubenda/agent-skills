@@ -1,6 +1,10 @@
 ---
 name: iubenda
-description: Use for any request handled with the iubenda tools - websites and apps in iubenda, the privacy and cookie policy, the cookie banner (Cookie Solution), terms and conditions, site scans, plans and upgrades, consent, GDPR or US privacy laws on a site. Read before calling any iubenda tool.
+description: Use for any request handled with the iubenda tools - websites and apps in iubenda, the privacy and cookie policy, the cookie banner (Cookie Solution), terms and conditions, site scans, plans and upgrades, consent, GDPR or US privacy laws on a site. Also finishes the account changes that skills working on a code repository hand over. Read before calling any iubenda tool.
+compatibility: Requires an iubenda account and the iubenda MCP server.
+metadata:
+  status: stable
+  requires-mcp: iubenda
 ---
 
 # iubenda
@@ -48,3 +52,4 @@ The iubenda tools manage a user's sites and their legal documents: the privacy a
 | Create terms and conditions | `references/terms-and-conditions.md` |
 | Scan a site, or review an existing set-up | `references/scans.md` |
 | Anything that depends on the plan, or an "upgrade required" error | `references/plans.md` |
+| Finish a change another skill handed over: the site for a repository, services found in code, the first banner, banner colours from a design | `references/handoffs.md` |

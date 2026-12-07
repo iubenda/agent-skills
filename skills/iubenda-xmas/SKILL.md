@@ -1,6 +1,10 @@
 ---
 name: iubenda-xmas
 description: Use when someone wants a Christmas, festive, holiday or seasonal cookie banner built with iubenda, wants to enter the iubenda Christmas banner contest, asks to restyle an iubenda consent banner for the holidays, or mentions a campaign hashtag for festive iubenda banners. Requires an iubenda account and a connected iubenda MCP server; the skill stops if either is missing.
+compatibility: Requires an iubenda account and the iubenda MCP server.
+metadata:
+  status: stable
+  requires-mcp: iubenda
 ---
 
 # Christmas banner with the iubenda MCP

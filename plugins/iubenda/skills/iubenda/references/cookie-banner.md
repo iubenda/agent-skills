@@ -20,6 +20,9 @@ get_cookie_solution {site_id}
 - Use only the keys below or on the public guide, in the place the guide gives. An unknown or misspelt key is saved and does nothing.
 - Always send `"version": 2` in the configuration, on create and on every update.
 - Don't set `siteId`, `cookiePolicyId` or `lang`: iubenda fills them in.
+- Compare the whole configuration you read back with what you sent, `version` included. A successful save isn't proof: report what was stored.
+- Never send `banner.html`: it replaces the banner's whole layout. `banner.content` accepts HTML tags, so set it only to text the user wrote or approved word for word, with no `<`, `>` or `&`.
+- If the close button is shown (`banner.closeButtonDisplay` true or left out, and no Reject button), also set `banner.closeButtonRejects: true`, so closing counts as a refusal.
 
 ## Recipes
 
@@ -29,26 +32,26 @@ get_cookie_solution {site_id}
 create_cookie_solution {site_id, configuration: {
   "version": 2,
   "perPurposeConsent": true,
-  "explicitWithdrawal": true,
-  "listPurposes": true,
   "floatingPreferencesButtonDisplay": "bottom-right",
   "banner": {
     "acceptButtonDisplay": true,
     "rejectButtonDisplay": true,
     "customizeButtonDisplay": true,
     "closeButtonDisplay": false,
+    "explicitWithdrawal": true,
+    "listPurposes": true,
     "position": "float-bottom-center"
   }
 }}
 ```
 
-Buttons and position go inside `banner`. Then add the law keys for the audience (below).
+Buttons, position, `explicitWithdrawal` and `listPurposes` go inside `banner`. Then add the law keys for the audience (below).
 
 **Let visitors choose per purpose.** Set `perPurposeConsent: true`. The Customize button alone doesn't do it.
 
 **US visitors.** `enableUspr: true`, `countryDetection: true`, `gdprAppliesGlobally: false`, and the US flag on the site (`references/sites.md`). Showing a different banner by visitor location needs a plan that includes it.
 
-**IAB TCF.** `enableTcf: true` and `googleAdditionalConsentMode: true`, with Accept and Customize shown and `explicitWithdrawal: true`.
+**IAB TCF.** `enableTcf: true` and `googleAdditionalConsentMode: true`, with Accept and Customize shown and `banner.explicitWithdrawal: true`.
 
 **Brand colours.** Check the plan first: style customisation needs a paid plan (`references/plans.md`). Then set `banner.backgroundColor`, `banner.textColor`, `banner.acceptButtonColor` and the other colour keys from the guide.
 
@@ -73,8 +76,10 @@ Keep the site's other languages as they are, and read back to check the text is 
 | EU only | `gdprAppliesGlobally: true` | `gdpr: true`, `gdpr_only_eu: false` |
 | EU and US | `enableUspr: true`, `countryDetection: true`, `gdprAppliesGlobally: false` | `gdpr: true`, `gdpr_only_eu: true`, `ccpa_only_california: true` |
 | US only | `enableUspr: true`, `countryDetection: true`, `gdprAppliesGlobally: false` | `ccpa_only_california: true` |
-| Also Brazil | add `enableLgpd: true`, `countryDetection: true` | add `lgpd_only_brazil: true` |
-| Also Switzerland | add `enableFadp: true` | add `fadp: true` |
+| Also Brazil | add `enableLgpd: true`, `lgpdAppliesGlobally: false`, `countryDetection: true` | add `lgpd_only_brazil: true` |
+| Also Switzerland | add `enableFadp: true` and `applyGdprForCH: false`, with `gdprAppliesGlobally: false` and `countryDetection: true` | add `fadp: true` |
+
+Brazil: LGPD applies to every visitor unless `lgpdAppliesGlobally` is `false`. Switzerland: FADP only applies where GDPR doesn't, and GDPR covers Swiss visitors unless `applyGdprForCH` is `false`.
 
 `gdprAppliesGlobally: true` (GDPR for every visitor) goes with the site's `gdpr_only_eu: false`; `false` (GDPR only for EU visitors, so others can get their own banner) goes with `gdpr_only_eu: true`. Use `false` only when another region gets its own banner or the business is outside the EU.
 
@@ -85,9 +90,10 @@ The privacy and cookie policy takes its laws from the site, not from the banner:
 | Key | Values |
 |---|---|
 | `version` | always `2` |
-| `perPurposeConsent`, `explicitWithdrawal`, `listPurposes` | `true` / `false` |
+| `perPurposeConsent` | `true` / `false` |
+| `banner.explicitWithdrawal`, `banner.listPurposes` | `true` / `false` |
 | `floatingPreferencesButtonDisplay` | `true`, or a position such as `"bottom-right"` |
-| `gdprAppliesGlobally`, `countryDetection` | `true` / `false` |
+| `gdprAppliesGlobally`, `lgpdAppliesGlobally`, `applyGdprForCH`, `countryDetection` | `true` / `false` |
 | `enableUspr`, `enableLgpd`, `enableFadp`, `enableTcf`, `googleAdditionalConsentMode` | `true` / `false` |
 | `googleConsentMode` | unset (auto), `true`, `false`, `"template"` |
 | `invalidateConsentWithoutLog` | `true` / `false` |

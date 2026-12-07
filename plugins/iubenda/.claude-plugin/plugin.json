@@ -1,0 +1,21 @@
+{
+  "name": "iubenda",
+  "displayName": "iubenda",
+  "description": "Manage your iubenda sites, privacy and cookie policy, cookie banner, terms and conditions, scans and plans. Connects the iubenda MCP server.",
+  "version": "1.0.0",
+  "author": {
+    "name": "iubenda",
+    "url": "https://www.iubenda.com"
+  },
+  "homepage": "https://github.com/iubenda/agent-skills",
+  "repository": "https://github.com/iubenda/agent-skills",
+  "keywords": [
+    "iubenda",
+    "privacy",
+    "cookie banner",
+    "consent",
+    "gdpr"
+  ],
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://www.iubenda.com/privacy-policy/252372"
+}

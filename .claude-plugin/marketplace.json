@@ -1,0 +1,16 @@
+{
+  "name": "iubenda",
+  "owner": {
+    "name": "iubenda"
+  },
+  "metadata": {
+    "description": "Official iubenda plugins: skills for your iubenda sites, privacy and cookie policy, cookie banner and terms, with the iubenda MCP server."
+  },
+  "plugins": [
+    {
+      "name": "iubenda",
+      "source": "./plugins/iubenda",
+      "description": "Manage your iubenda sites, privacy and cookie policy, cookie banner, terms and conditions, scans and plans. Connects the iubenda MCP server."
+    }
+  ]
+}

@@ -12,12 +12,30 @@ and the assistant takes care of the rest.
 
 | Skill | What it does | Try asking |
 |---|---|---|
-| [`iubenda`](skills/iubenda) | The main skill for everyday iubenda tasks: your sites, privacy and cookie policy, cookie banner, terms and conditions, site scans and plans. | "Scan my site and tell me what's missing from my privacy policy" |
-| [`iubenda-xmas`](skills/iubenda-xmas) | 🎄 Seasonal. Turns your real cookie banner into a Christmas version and shows you a preview you can share. | "Give my cookie banner a Christmas look" |
+| [`iubenda`](plugins/iubenda/skills/iubenda) | The main skill for everyday iubenda tasks: your sites, privacy and cookie policy, cookie banner, terms and conditions, site scans and plans. Comes as a Claude Code plugin with the iubenda MCP server. | "Scan my site and tell me what's missing from my privacy policy" |
+| [`iubenda-xmas`](skills/iubenda-xmas) | 🎄 Seasonal, removed when the campaign ends. Turns your real cookie banner into a Christmas version and shows you a preview you can share. | "Give my cookie banner a Christmas look" |
 
-## Getting started
+Every skill needs an iubenda account and the iubenda MCP server. If you don't have an account yet,
+sign up at [iubenda.com](https://www.iubenda.com).
 
-You need an iubenda account. If you don't have one yet, sign up at [iubenda.com](https://www.iubenda.com).
+## Claude Code
+
+Add this repository as a plugin marketplace, then install the `iubenda` plugin:
+
+```sh
+/plugin marketplace add iubenda/agent-skills
+/plugin install iubenda@iubenda
+```
+
+The plugin also connects the iubenda MCP server. Type `/mcp` and sign in with your iubenda account.
+
+Seasonal skills like `iubenda-xmas` aren't part of the plugin. Add them with `npx skills` or by hand,
+as described below.
+
+If you also connected iubenda from the Claude directory, you may see the iubenda tools twice. Keep
+one of the two connections.
+
+## Other assistants
 
 ### 1. Connect the iubenda MCP server
 
@@ -25,47 +43,45 @@ You need an iubenda account. If you don't have one yet, sign up at [iubenda.com]
 |---|---|
 | **Claude** (web or desktop) | Open [iubenda in the Claude directory](https://claude.ai/directory/iubenda), click **Connect** and sign in with your iubenda account. |
 | **ChatGPT** | Open [iubenda in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a62159630d881919ab1101759de4943), connect it and sign in with your iubenda account. |
-| **Claude Code** | Run `claude mcp add --transport http iubenda https://mcp-server.iubenda.com/mcp`, then type `/mcp` inside Claude Code to sign in. |
+| **Claude Code without the plugin** | Run `claude mcp add --transport http iubenda https://mcp-server.iubenda.com/mcp`, then type `/mcp` inside Claude Code to sign in. |
 | **Other assistants** | Add `https://mcp-server.iubenda.com/mcp` as an HTTP MCP server, following your assistant's instructions. |
 
 ### 2. Add the skills
 
-**The easy way: ask your assistant.** Whether you use Claude, ChatGPT or another assistant, it can
-often install the skills for you. Paste this link and ask, for example:
+**The easy way: ask your assistant.** It can often install the skills for you. Paste this link and
+ask, for example:
 
 > Install the iubenda skills from https://github.com/iubenda/agent-skills
 
-If it can't do it on its own, it will usually walk you through the steps. You can also follow them
-yourself below.
-
-**Claude (web or desktop)**
-
-1. Download this repository: click **Code → Download ZIP** at the top of this page, then unzip it.
-2. Open the `skills` folder and compress the skill you want (for example `iubenda-xmas`) into its own
-   ZIP file.
-3. In Claude, go to **Settings → Capabilities → Skills**, choose **Upload skill** and select that ZIP.
-
-**Claude Code**
-
-Copy the skill folder into `~/.claude/skills/`:
-
-```sh
-git clone https://github.com/iubenda/agent-skills.git
-cp -R agent-skills/skills/iubenda agent-skills/skills/iubenda-xmas ~/.claude/skills/
-```
-
-Then start a new session. You can call a skill directly with `/iubenda` or `/iubenda-xmas`, or just
-describe what you need.
-
-**Other assistants**
-
-If your assistant supports the open skills format, run:
+**Codex, Cursor, Copilot and other assistants** that support the open skills format:
 
 ```sh
 npx skills add iubenda/agent-skills
 ```
 
-### 3. Ask away
+To add only one skill, name it:
+
+```sh
+npx skills add iubenda/agent-skills --skill iubenda-xmas
+```
+
+**Claude (web or desktop)**
+
+1. Download this repository: click **Code → Download ZIP** at the top of this page, then unzip it.
+2. Find the skill's folder (`plugins/iubenda/skills/iubenda` or `skills/iubenda-xmas`) and compress it
+   into its own ZIP file.
+3. In Claude, go to **Settings → Capabilities → Skills**, choose **Upload skill** and select that ZIP.
+
+**By hand**
+
+Copy a skill's folder into your assistant's skills folder, for example `~/.claude/skills/`:
+
+```sh
+git clone https://github.com/iubenda/agent-skills.git
+cp -R agent-skills/plugins/iubenda/skills/iubenda ~/.claude/skills/
+```
+
+## Ask away
 
 Describe what you want in your own words. Before anything permanent, like deleting a site or
 finalising your documents for the first time, the assistant asks you to confirm.
