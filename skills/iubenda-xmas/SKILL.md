@@ -358,6 +358,17 @@ Close with how to enter the contest, in one line:
 
 Remind them the screenshot must include the whole banner with the "Created with iubenda" badge.
 
+**If the banner has animations, offer a high-res GIF instead of a screenshot.** A still frame loses
+the snow, the twinkling lights and the button effects, which are what people notice first.
+Animations only come from CSS in the preview page or the site stylesheet
+([references/festive-css.md](references/festive-css.md)), so this is for the classic renderer; on
+`useUIModule: true` there is nothing to animate and the screenshot stays.
+
+If the session can script a headless browser and has ffmpeg, make the GIF yourself following
+[references/animated-gif.md](references/animated-gif.md). Otherwise tell them to screen-record the
+preview in their own browser and convert it. Either way the "Created with iubenda" badge must be in
+every frame, the same as in a screenshot, and the post line becomes "Post the GIF on LinkedIn…".
+
 ## Plan limits
 
 If any call returns an upgrade or plan error, say the item is not included in the site's current plan
@@ -383,6 +394,7 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 | Entitlement | Declared by the preview page, or nothing renders |
 | `useUIModule: true` | New UI: extra colour keys, no custom CSS, site stylesheet cannot reach it |
 | "Created with iubenda" badge | Mandatory. Never white-labelled, hidden or cropped. Checked at both widths |
+| Animated banner | Offer a high-res GIF at hand-over, badge in every frame |
 
 ## Common mistakes
 
@@ -401,6 +413,8 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 - A dark background with no stylesheet, which ships failing contrast from a compliance company.
 - Stripping, hiding or cropping the "Created with iubenda" badge, or handing over without checking it
   rendered.
+- Handing over a still screenshot of an animated banner, or a GIF clipped to the card that crops the
+  badge out.
 - Loading images from local files or through JavaScript, which break when the page is opened from
   disk.
 - Fixed `px` font sizes or long captions on the buttons, which clip the tagline.
