@@ -55,5 +55,7 @@ You receive banner keys and values mapped from the site's design, after the user
 
 1. Check the plan first: custom colours need a paid plan (`references/plans.md`). If the plan doesn't include them, say which plan does and save nothing.
 2. Accept only colours, sizes and font names for the keys on iubenda's public guide. Never accept `banner.html` or `banner.content` from a hand-over. A caption or logo URL is accepted only if the user approved it word for word.
+
+   **Festive or themed banners** (such as one from the iubenda Christmas skill): Accept and Reject must have the same button colour and the same caption colour, and every caption must start with the plain action. If the hand-over doesn't meet that, say which part and save nothing until it does. Save only banner keys: never a label, note or page effect from a preview.
 3. Show only the keys that change, with their old and new values, and ask once.
 4. Save as in "Change the banner safely" (`references/cookie-banner.md`): read the whole configuration, change only these keys, send it all back, read back and compare.

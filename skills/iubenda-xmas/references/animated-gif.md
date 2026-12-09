@@ -1,8 +1,12 @@
 # A high-res GIF of an animated banner
 
-When the preview has animations, a screenshot throws away the part people notice first: the snow, the
-twinkling lights, the glowing accept button. Offer a GIF instead. Verified on 2026-12-09 against
+When the preview has animations, a screenshot throws away the part people notice first: the snow and
+the twinkling lights. Offer a GIF instead. Verified on 2026-12-09 against
 `cdn.iubenda.com/cs/iubenda_cs.js`, Playwright Chromium and ffmpeg: 2112×688, 120 frames, 2.7 MB.
+
+Animations belong on the card and the page, never on a button: see "The consent rules" in SKILL.md.
+If the consent check in [preview-page.md](preview-page.md) reports an animated button, fix the preview
+before capturing it.
 
 **Classic renderer only.** Animations come from CSS in the preview page or the site stylesheet
 ([festive-css.md](festive-css.md)). On `useUIModule: true` the shadow root blocks that CSS, there is
@@ -40,9 +44,9 @@ The filter above leaves finished animations alone, so the entrance stays finishe
 
 - Viewport 1440×900 at `device_scale_factor: 2`. That is what makes it high-res.
 - 20 fps for 6 s, 120 frames.
-- Clip to the union of `.iubenda-cs-content` and `.iubenda-cs-brand-badge`, with about 48 px of
-  margin, clamped to the viewport. The badge sits outside the card, so clipping to the card alone
-  crops it out.
+- Clip to the union of `.iubenda-cs-content`, `.iubenda-cs-brand-badge` and `#xmas-concept-strip`,
+  with about 48 px of margin, clamped to the viewport. The badge and the concept strip sit outside the
+  card, so clipping to the card alone crops them out.
 
 ```python
 import os, sys
@@ -65,7 +69,8 @@ with sync_playwright() as p:
     }""")
     box = pg.evaluate("""() => {
       const r = [document.querySelector('#iubenda-cs-banner .iubenda-cs-content'),
-                 document.querySelector('.iubenda-cs-brand-badge')].map(e => e.getBoundingClientRect());
+                 document.querySelector('.iubenda-cs-brand-badge'),
+                 document.querySelector('#xmas-concept-strip')].map(e => e.getBoundingClientRect());
       return {l: Math.min(...r.map(x => x.left)), t: Math.min(...r.map(x => x.top)),
               r: Math.max(...r.map(x => x.right)), b: Math.max(...r.map(x => x.bottom))};
     }""")
@@ -78,8 +83,8 @@ with sync_playwright() as p:
     b.close()
 ```
 
-If `.iubenda-cs-brand-badge` is not found, the badge did not render: that is a failed preview, so fix
-it first (see the badge check in [preview-page.md](preview-page.md)), not the clip.
+If `.iubenda-cs-brand-badge` or `#xmas-concept-strip` is not found, the preview is incomplete: fix it
+first (see the badge and strip checks in [preview-page.md](preview-page.md)), not the clip.
 
 Write the frames and the script to a scratch directory, and the GIF next to the preview page, named
 something obvious like `christmas-banner.gif`.
@@ -103,8 +108,8 @@ save space unless it comes out above about 10 MB.
 - Frames differ: hash two or three frames, they must not all match. Identical frames mean the
   animations were not found or not stepped.
 - Pull one frame back out (`ffmpeg -i christmas-banner.gif -vf "select=eq(n\,60)" -frames:v 1 check.png`)
-  and look at it: the badge is in frame, the captions are whole, and the reds and golds survived the
-  256-colour palette.
+  and look at it: the badge and the concept strip are in frame, the captions are whole, and the reds
+  and golds survived the 256-colour palette.
 
 ## Tell them the limits
 
@@ -113,5 +118,5 @@ save space unless it comes out above about 10 MB.
   1.2 s, 2 s and 3 s cycles cleanly; the rest jump slightly when the GIF restarts.
 - It is the desktop layout. Offer a 375px capture as well if they want the phone version.
 
-The contest rule is unchanged: the whole banner and the "Created with iubenda" badge must be in the
-post, which for a GIF means in every frame.
+The contest rule is unchanged: the whole banner, the "Created with iubenda" badge and the concept
+strip must be in the post, which for a GIF means in every frame.

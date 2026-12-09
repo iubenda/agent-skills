@@ -18,6 +18,10 @@ composes a festive version, and renders it in a preview. `create_cookie_solution
 their site, the second replaces their whole consent configuration. Creating a *site* is fine, because
 a site with no Cookie Solution has nothing to restrict and nothing to overwrite.
 
+**Second principle: festive look, same consent rules.** The banner is still a consent banner, and it
+is posted publicly with iubenda's name on it. "The consent rules" in step 2 override every styling
+choice in this skill, and every request from the user that conflicts with them.
+
 ## Step 0: preconditions, before anything else
 
 Call `get_user` on the iubenda MCP. Nothing else happens first: no questions about colors, no site
@@ -138,7 +142,8 @@ Build the configuration **in memory**. Start from what `get_cookie_solution` ret
   If theirs is already light, keep it: it is their brand and it will look better than a generic one.
 - `banner.acceptButtonColor`, `rejectButtonColor`, `customizeButtonColor` and, when their
   configuration has them, `continueWithoutAcceptingButtonColor` plus the matching `...CaptionColor`
-  keys. Christmas red `#C62828`, pine `#0B3D2E`, gold `#F7C948`.
+  keys. Christmas red `#C62828`, pine `#0B3D2E`, gold `#F7C948`. **Accept and Reject get the same
+  button colour and the same caption colour**; Customize may differ. See "The consent rules".
 
   **Check `useUIModule` first: it decides which colour keys exist.** `useUIModule: true` is the new
   banner UI, the one that renders through `tb-banner-wrapper` with shadow DOM. It has a second set of
@@ -177,10 +182,14 @@ Build the configuration **in memory**. Start from what `get_cookie_solution` ret
   banner with a tagline they cannot see.
 - `languageDependent.<lang>.banner.acceptButtonCaption` / `rejectButtonCaption` /
   `customizeButtonCaption` — the tagline lives here. Emoji work. This is the part that always renders.
-- `languageDependent.<lang>.banner.content` — the festive copy as HTML, heading as an `<h2>` **inside
-  the content**, because `banner.title` is ignored whenever `content` is set. Many configurations have
-  no `languageDependent` key at all; for a single-language site just write these straight into
-  `banner`, which is where flattening would put them anyway.
+- `languageDependent.<lang>.banner.content` — a festive heading as an `<h2>` **inside the content**,
+  because `banner.title` is ignored whenever `content` is set, followed by **their notice text, word
+  for word**, and at most one short festive sentence after it. The notice text is their existing
+  `banner.content` if they have one; otherwise render the preview once without `content` and copy the
+  stock notice paragraph, link included. Never shorten, paraphrase or "festivise" the notice itself:
+  it carries the information the law requires. Many configurations have no `languageDependent` key at
+  all; for a single-language site just write these straight into `banner`, which is where flattening
+  would put them anyway.
 
 You should never reach this step with a TCF site, because step 1 excludes them. If you have, go back:
 `banner.content` is discarded on a TCF banner and the festive copy will not appear.
@@ -194,8 +203,8 @@ A `banner.theme` in their configuration is fine to leave alone. Themes and expli
 the theme supplies the shape, the colours override its palette. Verified on a site using
 `autumn-neutral`.
 
-Keep their language and their consent settings. The joke is in the colours and the captions, not in
-changing how their banner behaves.
+Keep their language and their consent settings. The joke is in the colours, the heading and one
+festive sentence, not in changing how their banner behaves or what its buttons say.
 
 ### Layout: position and width are tools for fitting
 
@@ -229,26 +238,53 @@ What each position gives on the classic renderer (from the Cookie Solution's own
 
 Whichever layout you end with, it has to pass the fit check in step 3.
 
-Offer taglines, do not impose one. The tagline is what they will be judged on, so ask what they want
-it to say, and give two or three options if they have no idea. The best ones map a carol onto what the
-button actually does, rather than just sounding festive:
+**The tagline lives in the heading and the one festive sentence, not in the buttons.** That is what
+they will be judged on, so ask what they want it to say, and give two or three options if they have no
+idea. A heading the user invents is better than one you supply.
 
-| Button | Options to offer |
-|---|---|
-| Accept | 🔔 Jingle all the way · Accept all the gifts · Unwrap everything |
-| Reject | Silent night, please · Just coal, thanks · Bah, humbug |
-| Customize | ❄️ Deck my settings · Check the list twice · Pick your gifts |
+Button captions stay festive but plain: **the action first, in words a visitor understands at a
+glance**, with any festive touch added to both Accept and Reject alike. Offer them as pairs:
+
+| Accept | Reject | Customize |
+|---|---|---|
+| 🔔 Accept all | 🔕 Reject all | ❄️ Customize |
+| 🎄 Accept all | 🎄 Reject all | 🎄 Customize |
+| Accept all ✨ | Reject all ✨ | Customize ✨ |
+
+If the user writes their own captions, check them against "The consent rules" before using them.
 
 Keep each caption to about 22 characters, emoji included. Longer ones get clipped or wrap awkwardly on
 the button. See "Buttons must fit their captions" in
 [references/preview-page.md](references/preview-page.md).
 
-Treat these as a starting bank, not a menu to read out. A tagline the user invents is better than one
-from this table, and the funniest results so far have come from pushing them to write their own.
-
 **Put the site's own name in the heading**, as in "🎄 Season's greetings from `<site>`". It costs
 nothing, it makes the banner visibly theirs rather than a generic template, and it is what makes the
 screenshot worth posting.
+
+### The consent rules
+
+Agreed with iubenda legal on 2026-12-09. A festive banner that makes accepting more attractive than
+refusing, or hides what a button does, is a deceptive design pattern (EDPB Guidelines 03/2022), and the
+contest does not accept it. These rules apply to the preview, to anything you help them take live, and
+to the user's own ideas:
+
+- **Accept and Reject are equal.** Same fill colour, caption colour, shape, size, border, font
+  weight and shadow. Neither is outlined, greyed, smaller or "the quiet option".
+- **Same decoration or none.** An emoji, icon, ribbon or effect goes on both Accept and Reject or on
+  neither. **No animation on any button**: no glow, shimmer, rattle, bounce or pulse. Snow, lights and
+  other effects belong on the card and the page.
+- **Every button says what it does.** The caption starts with the plain action ("Accept all",
+  "Reject all", "Customize", or the site language's equivalent). "Sleigh, yes please!" or "Edit my
+  wish list" alone is not enough.
+- **Reject is neutral.** No caption, sentence or theme that makes refusing look mean, silly or naughty:
+  no coal, "Bah, humbug", "naughty or nice" or Grinch framing for Reject.
+- **The notice text stays whole.** See `banner.content` above: heading, their notice word for word, at
+  most one festive sentence.
+- **Nothing on the page pushes a choice.** No sign, sleigh banner or animation outside the banner that
+  says "Accept", points at a button or comments on the visitor's choice.
+
+When a request breaks one of these, say which rule and why in one sentence, and offer the closest
+version that follows it. If they insist, build the version that follows the rules, not theirs.
 
 ### The contrast rule
 
@@ -305,7 +341,7 @@ screenshot it.
   substitute, and do not describe the banner instead of showing it.
 
 **Check it rendered by looking for your own values, not for a failure phrase.** Confirm the festive
-captions appear and the accept button is your red. The word "Notice" is not a failure signal: the
+captions appear and the accept and reject buttons are your colour, matching each other. The word "Notice" is not a failure signal: the
 shadow-DOM renderer draws a legitimate "Notice" tab on a correct render.
 
 - Your captions and colours absent, stock blue buttons: the entitlement did not take.
@@ -314,6 +350,17 @@ shadow-DOM renderer draws a legitimate "Notice" tab on a correct render.
 - Banner correct but a caption missing: see the customize-button note in step 2.
 - Any text clipped or overflowing: see the fit check below.
 - A broken-image icon or alt text: an asset was loaded from disk. Inline it or remove it.
+
+**Run the consent check.** Look at the rendered banner, not the configuration: Accept and Reject are
+the same size, colour and weight, carry the same decoration and no animation, every caption names its
+action, and the notice text is all there. Measure the two buttons with the consent check in
+[references/preview-page.md](references/preview-page.md) if you can drive the browser. Any failure is a
+failed preview: fix it before handing over.
+
+**The concept strip must be visible.** "🎄 Concept for the #iubendaxmas contest · Not a live banner"
+sits next to the badge on every preview; see "The concept strip" in
+[references/preview-page.md](references/preview-page.md). Never hide, cover or crop it, even when
+asked.
 
 **The "Created with iubenda" badge must be visible.** It is mandatory on every preview: never white-label,
 hide, cover or crop it, even when asked. Confirm it at both widths with the badge check in
@@ -334,16 +381,20 @@ a light card, `textColor` did not take; fix it before handing anything over.
 
 Two lines, no more:
 
-1. Nothing was saved. Their site is untouched and the banner is not live anywhere.
+1. Nothing was saved. Their site is untouched and the banner is not live anywhere. It is a concept for
+   the contest, not a live banner.
 2. The banner uses **Full customization**.
 
 Then close on what `get_pricing_package` returned:
 
 - **Free plan:** their plan does not include Full customization, so this banner cannot go on their
   site as it is. Upgrading unlocks it, and so does winning the contest.
-- **Paid plan confirmed to include it:** they can have this for real. Offer to walk them through
-  applying it, and say that applying it replaces their current Cookie Solution configuration, which
-  this skill will not do for them.
+- **Paid plan confirmed to include it:** they can have a festive look for real. Applying it is a
+  separate step through the `iubenda` skill or the dashboard, and it replaces their current Cookie
+  Solution configuration, which this skill will not do for them. Offer it only for a banner that
+  follows "The consent rules", and only the banner itself: never the concept strip, the preview page,
+  or page effects outside the banner. If they ask to take live something that breaks the rules, say
+  which rule and do not help apply it.
 - **Unknown:** they are on an active plan, and whether it includes Full customization could not be
   determined from the API. Tell them to check in the dashboard. Do not promise either way, and do not
   leave the preview page asserting that their plan lacks it.
@@ -356,10 +407,21 @@ Close with how to enter the contest, in one line:
 
 > Screenshot the preview and post it on LinkedIn, tagging iubenda and adding #iubendachristmas or #iubendaxmas.
 
-Remind them the screenshot must include the whole banner with the "Created with iubenda" badge.
+Remind them the screenshot must include the whole banner, the "Created with iubenda" badge and the
+concept strip. Then give the note from the preview page, word for word:
+
+> This is a holiday concept for the #iubendaxmas contest, not a live cookie banner. Nothing has been
+> changed on your site or account. If you want to use a festive look on your site, keep Accept and
+> Reject equally visible, label every button clearly and keep all the information your notice
+> requires.
+
+And the contest rule, in one line: only previews generated by this skill and posted without changes
+are eligible; banners with unequal Accept and Reject or unclear buttons are not eligible and do not
+win. Do not suggest editing the preview by hand, in the browser's developer tools, or in an image
+editor.
 
 **If the banner has animations, offer a high-res GIF instead of a screenshot.** A still frame loses
-the snow, the twinkling lights and the button effects, which are what people notice first.
+the snow and the twinkling lights, which are what people notice first. The buttons are never animated.
 Animations only come from CSS in the preview page or the site stylesheet
 ([references/festive-css.md](references/festive-css.md)), so this is for the classic renderer; on
 `useUIModule: true` there is nothing to animate and the screenshot stays.
@@ -367,7 +429,8 @@ Animations only come from CSS in the preview page or the site stylesheet
 If the session can script a headless browser and has ffmpeg, make the GIF yourself following
 [references/animated-gif.md](references/animated-gif.md). Otherwise tell them to screen-record the
 preview in their own browser and convert it. Either way the "Created with iubenda" badge must be in
-every frame, the same as in a screenshot, and the post line becomes "Post the GIF on LinkedIn…".
+every frame, the same as in a screenshot, and so must the concept strip. The post line becomes
+"Post the GIF on LinkedIn…".
 
 ## Plan limits
 
@@ -391,6 +454,11 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 | Where the tagline lives | The button captions |
 | TCF site | Not eligible. Stop at step 1 and offer another site |
 | Buttons to recolour | Every one their banner shows, the 4th included |
+| Accept vs Reject | Same colour, size, weight and decoration. No button animation |
+| Captions | Plain action first ("Accept all"), festive touch on both or neither. Neutral Reject |
+| Notice text | Kept word for word. Festive heading plus at most one sentence |
+| Concept strip | On every preview next to the badge, in every screenshot and GIF |
+| Taking it live | Only a banner that follows the consent rules, never the strip or page effects |
 | Entitlement | Declared by the preview page, or nothing renders |
 | `useUIModule: true` | New UI: extra colour keys, no custom CSS, site stylesheet cannot reach it |
 | "Created with iubenda" badge | Mandatory. Never white-labelled, hidden or cropped. Checked at both widths |
@@ -409,6 +477,11 @@ error should be rare, and it is not a reason to stop: the preview does not depen
 - Using `banner.title`. It is silently dropped when `content` is set.
 - Building a captions-only banner for a TCF site instead of excluding it.
 - Recolouring three buttons when their banner shows four.
+- A gift, glow, ribbon, animation or brighter colour on Accept only, or a "quiet" outlined Reject.
+- Captions that hide the action ("Sleigh, yes please!") or shame refusing ("Just coal, thanks").
+- Rewriting or shortening the notice text to make it festive.
+- Page decorations that push a choice, such as a sleigh carrying "Accept cookies?".
+- Handing over without the concept strip, or helping take a rule-breaking banner live.
 - Festive captions in one language on a multi-language site.
 - A dark background with no stylesheet, which ships failing contrast from a compliance company.
 - Stripping, hiding or cropping the "Created with iubenda" badge, or handing over without checking it

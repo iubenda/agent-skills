@@ -23,6 +23,8 @@ get_cookie_solution {site_id}
 - Compare the whole configuration you read back with what you sent, `version` included. A successful save isn't proof: report what was stored.
 - Never send `banner.html`: it replaces the banner's whole layout. `banner.content` accepts HTML tags, so set it only to text the user wrote or approved word for word, with no `<`, `>` or `&`.
 - If the close button is shown (`banner.closeButtonDisplay` true or left out, and no Reject button), also set `banner.closeButtonRejects: true`, so closing counts as a refusal.
+- Don't make refusing harder than accepting. Reject stays as visible as Accept: same size, readable contrast, not greyed out or hidden. Every button caption must say what the button does ("Accept all", "Reject all", "Customize"), and a caption mustn't make refusing look bad. If the user asks for something that breaks this, say why and offer a version that doesn't.
+- Keep the information the notice needs. When changing `banner.content`, don't drop the purposes, the third parties, the link to the cookie policy or the right to withdraw consent.
 
 ## Recipes
 

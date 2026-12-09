@@ -11,6 +11,10 @@ site's own stylesheet. Native parameters cover background, button colors, positi
 everything here (candy-cane stripe, rounded card, snow, pill buttons) is CSS on the customer's own
 site, which iubenda does not gate.
 
+**The consent rules in SKILL.md apply here too, and matter more**, because this stylesheet is the
+part that goes on a live site. Accept and Reject stay identical, no button is animated, nothing outside
+the banner pushes a choice. Do not add per-button rules that break that, even if asked.
+
 Consequences worth stating to the user before they get attached to it:
 
 - The **dashboard preview does not show any of this.** It renders native parameters only.
@@ -25,8 +29,9 @@ Verified in the iubenda MCP demo preview on 2026-11-24 against the live Cookie S
 ```css
 /* Christmas edition of the iubenda banner.
    This goes in the SITE stylesheet, not in the iubenda configuration: colors, position and captions
-   stay in the native parameters (state/4701669.json). The doubled id beats the Cookie Solution
-   rules (single id), same trick as the repubblica.it sheet. */
+   stay in the native parameters. The doubled id beats the Cookie Solution rules (single id).
+   Accept and Reject must stay identical: set the same colour for both in the native parameters and
+   do not add per-button rules or button animations. */
 
 /* Card: rounded, with a candy-cane stripe along the top edge */
 #iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-content {
@@ -125,12 +130,9 @@ Verified in the iubenda MCP demo preview on 2026-11-24 against the live Cookie S
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Accept: red, with a gift on it */
-#iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-accept-btn::before {
-  content: "\01F381  " !important;
-}
-
-/* Reject: outlined, so "coal" reads as the quiet option and stays accessible */
+/* Accept and Reject: deliberately one rule. Same outline on both, no decoration on either:
+   refusing must look exactly as available as accepting. */
+#iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-accept-btn,
 #iubenda-cs-banner#iubenda-cs-banner .iubenda-cs-reject-btn {
   box-shadow: inset 0 0 0 1px rgba(244, 241, 234, 0.55) !important;
 }

@@ -90,6 +90,103 @@ for the new UI:
 scripts, confirm the badge on the screenshot. If you cannot confirm it, tell the user to check it, and
 say it must be in their screenshot.
 
+## The concept strip is mandatory
+
+Every preview carries a short strip, always visible, that ends up in every screenshot and GIF. Agreed
+with iubenda legal on 2026-12-09:
+
+- English: `🎄 Concept for the #iubendaxmas contest · Not a live banner`
+- Italian: `🎄 Concept per il contest #iubendaxmas · Non è un banner attivo`
+
+Use the banner's language. Those two are the approved wordings; for any other language translate the
+English exactly, keeping the hashtag.
+
+The strip is part of the page, not of the banner: it never goes into `banner.content`, the site
+stylesheet or anything they take live. A small script keeps it on the same row as the "Created with
+iubenda" badge (stacked just above or below it on a phone), so any screenshot that keeps the badge,
+which the contest requires, keeps the strip too. Verified on the classic renderer at 1440px and 375px
+on 2026-12-09; on the new UI it finds the badge through open shadow roots and falls back to the top
+left corner if it cannot.
+
+The template below already includes it. If you build the page another way, put this just before
+`</body>`, changing only the text for the language:
+
+```html
+<div id="xmas-concept-strip" role="note">🎄 Concept for the #iubendaxmas contest · Not a live banner</div>
+<style>
+  #xmas-concept-strip {
+    position: fixed; z-index: 2147483647; top: 12px; left: 12px; box-sizing: border-box;
+    max-width: calc(100vw - 24px); padding: 0.5em 1em; border-radius: 8px;
+    background: #FFFFFF; color: #1B1B1B; border: 1px solid #C62828;
+    font: 600 0.875rem/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+</style>
+<script>
+  // Keeps the strip on the same row as the "Created with iubenda" badge, so any screenshot that
+  // keeps the badge (which the contest requires) keeps the strip too. Never hide or move it off screen.
+  (function () {
+    var GAP = 8;
+    function findBadge() {
+      var roots = [document];
+      for (var i = 0; i < roots.length; i++)
+        roots[i].querySelectorAll('*').forEach(function (el) { if (el.shadowRoot) roots.push(el.shadowRoot); });
+      var all = [];
+      roots.forEach(function (r) { all = all.concat([].slice.call(r.querySelectorAll('a, div, span'))); });
+      var hit = all.filter(function (el) { return el.matches('.iubenda-cs-brand-badge, .iubenda-cs-brand-badge-text'); })[0];
+      if (!hit) hit = all.filter(function (el) { return /created with\s*iubenda/i.test(el.textContent); }).pop();
+      if (!hit) return null;
+      var r = hit.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 ? r : null;
+    }
+    function place() {
+      var s = document.getElementById('xmas-concept-strip');
+      if (!s) return;
+      var b = findBadge();
+      if (!b) { s.style.top = '12px'; s.style.left = '12px'; return; }
+      var w = s.offsetWidth, h = s.offsetHeight;
+      if (b.left - GAP - w >= GAP) {                    // beside the badge, same row
+        s.style.left = (b.left - GAP - w) + 'px';
+        s.style.top = (b.top + (b.height - h) / 2) + 'px';
+      } else {                                          // no room: stack next to the badge
+        s.style.left = Math.max(GAP, Math.min(b.right - w, innerWidth - w - GAP)) + 'px';
+        var card = document.querySelector('#iubenda-cs-banner .iubenda-cs-content');
+        var c = card && card.getBoundingClientRect();
+        var above = c && c.height ? b.top < c.top + c.height / 2 : b.top + b.height / 2 > innerHeight / 2;
+        s.style.top = (above ? b.top - GAP - h : b.bottom + GAP) + 'px';
+      }
+    }
+    addEventListener('resize', place);
+    setInterval(place, 300);
+  })();
+</script>
+```
+
+Rules, the same as for the badge:
+
+- **Never hide, cover, shrink or move it off screen**, and never let a decoration sit on top of it,
+  even if the user asks for a cleaner screenshot.
+- **Do not reword it**, except to translate.
+- **Keep it in frame** in every screenshot and every GIF frame.
+
+**Check it** at both widths, next to the badge check:
+
+```js
+(() => {
+  const s = document.getElementById('xmas-concept-strip');
+  if (!s) return 'STRIP MISSING';
+  const r = s.getBoundingClientRect(), cs = getComputedStyle(s);
+  const inView = r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  if (!inView || cs.visibility === 'hidden' || +cs.opacity < 1 || !hit || !s.contains(hit)) return 'STRIP HIDDEN';
+  if (!/#iubendaxmas/.test(s.textContent)) return 'STRIP TEXT CHANGED';
+  return 'strip visible: ' + s.textContent.trim();
+})();
+```
+
+`STRIP MISSING`, `STRIP HIDDEN` or `STRIP TEXT CHANGED` is a failed preview. Without a browser to
+script, confirm it on the screenshot.
+
 ## One self-contained file
 
 The page is opened by double-clicking it, from `file://`, with no web server. Anything it pulls from
@@ -195,6 +292,48 @@ button edge, the heading does not run off the card, and the card does not spill 
 Do not fix overflow by shrinking text below about 0.75rem; that only swaps a clipping problem for an
 unreadable one.
 
+## The consent check
+
+**Do not hand over a preview that breaks "The consent rules" in SKILL.md.** Accept and Reject must
+render identical apart from their caption, carry no animation, and every caption must name its action.
+Check the rendered page: a stylesheet rule or a theme can undo what the configuration says.
+
+On the classic renderer, run this at desktop width. It compares the two buttons' computed styles,
+decorations, size and animations:
+
+```js
+(() => {
+  const q = s => document.querySelector('#iubenda-cs-banner ' + s);
+  const a = q('.iubenda-cs-accept-btn'), r = q('.iubenda-cs-reject-btn');
+  if (!a || !r) return 'BUTTONS NOT FOUND: check the screenshot by eye';
+  const props = ['backgroundColor', 'backgroundImage', 'color', 'borderTopWidth', 'borderTopColor',
+    'borderTopLeftRadius', 'fontSize', 'fontWeight', 'boxShadow', 'animationName', 'opacity'];
+  const diff = [];
+  const ca = getComputedStyle(a), cr = getComputedStyle(r);
+  props.forEach(p => { if (ca[p] !== cr[p]) diff.push(p + ': ' + ca[p] + ' vs ' + cr[p]); });
+  ['::before', '::after'].forEach(pe => {
+    const x = getComputedStyle(a, pe).content, y = getComputedStyle(r, pe).content;
+    if (x !== y) diff.push(pe + ': ' + x + ' vs ' + y);
+  });
+  const ra = a.getBoundingClientRect(), rr = r.getBoundingClientRect();
+  if (Math.abs(ra.height - rr.height) > 2) diff.push('height: ' + Math.round(ra.height) + ' vs ' + Math.round(rr.height));
+  if (Math.abs(ra.width - rr.width) > 0.15 * Math.max(ra.width, rr.width))
+    diff.push('width: ' + Math.round(ra.width) + ' vs ' + Math.round(rr.width));
+  const anim = [a, r].filter(b => b.getAnimations({ subtree: true }).length);
+  if (anim.length) diff.push('animated: ' + anim.map(b => b === a ? 'accept' : 'reject').join(', '));
+  return diff.length ? diff : 'accept and reject match: ' + a.textContent.trim() + ' / ' + r.textContent.trim();
+})();
+```
+
+Anything other than `accept and reject match` is a failure: make the two buttons identical (same
+colour keys, no per-button CSS) and check again. A width difference over 15% means the captions are
+too different in length; even them out. Verified on 2026-12-09: it flags a "present vs coal" pair on
+eight counts and passes the fixed version.
+
+On the new UI the buttons sit inside a shadow root and their class names differ, so the script cannot
+find them: compare the two buttons on the screenshot instead, and say so. Whatever the renderer, read
+every caption yourself: no script can tell whether "Sleigh, yes please!" says what the button does.
+
 ## The page
 
 ```html
@@ -212,6 +351,7 @@ unreadable one.
   main { padding: 40px; max-width: 760px; }
   .block { height: 150px; background: #f1f1f1; border-radius: 8px; margin: 18px 0; }
   .note { background: #FFF8E6; border: 1px solid #F0D98C; border-radius: 8px; padding: 14px 18px; }
+  .note + .note { margin-top: 12px; }
 </style>
 <script>
 var _iub = _iub || [];
@@ -241,15 +381,69 @@ _iub.flags = Object.assign(_iub.flags || {}, { hasFullConfiguration: true });
   <header><h1>SITE_URL</h1></header>
   <main>
     <p class="note">PLAN_SENTENCE Nothing has been saved and the site is unchanged.</p>
+    <p class="note">This is a holiday concept for the #iubendaxmas contest, not a live cookie banner.
+      Nothing has been changed on your site or account. If you want to use a festive look on your site,
+      keep Accept and Reject equally visible, label every button clearly and keep all the information
+      your notice requires.</p>
     <div class="block"></div>
     <div class="block"></div>
   </main>
+  <div id="xmas-concept-strip" role="note">🎄 Concept for the #iubendaxmas contest · Not a live banner</div>
+  <style>
+    #xmas-concept-strip {
+      position: fixed; z-index: 2147483647; top: 12px; left: 12px; box-sizing: border-box;
+      max-width: calc(100vw - 24px); padding: 0.5em 1em; border-radius: 8px;
+      background: #FFFFFF; color: #1B1B1B; border: 1px solid #C62828;
+      font: 600 0.875rem/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+  </style>
+  <script>
+    // Keeps the strip on the same row as the "Created with iubenda" badge, so any screenshot that
+    // keeps the badge (which the contest requires) keeps the strip too. Never hide or move it off screen.
+    (function () {
+      var GAP = 8;
+      function findBadge() {
+        var roots = [document];
+        for (var i = 0; i < roots.length; i++)
+          roots[i].querySelectorAll('*').forEach(function (el) { if (el.shadowRoot) roots.push(el.shadowRoot); });
+        var all = [];
+        roots.forEach(function (r) { all = all.concat([].slice.call(r.querySelectorAll('a, div, span'))); });
+        var hit = all.filter(function (el) { return el.matches('.iubenda-cs-brand-badge, .iubenda-cs-brand-badge-text'); })[0];
+        if (!hit) hit = all.filter(function (el) { return /created with\s*iubenda/i.test(el.textContent); }).pop();
+        if (!hit) return null;
+        var r = hit.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 ? r : null;
+      }
+      function place() {
+        var s = document.getElementById('xmas-concept-strip');
+        if (!s) return;
+        var b = findBadge();
+        if (!b) { s.style.top = '12px'; s.style.left = '12px'; return; }
+        var w = s.offsetWidth, h = s.offsetHeight;
+        if (b.left - GAP - w >= GAP) {                    // beside the badge, same row
+          s.style.left = (b.left - GAP - w) + 'px';
+          s.style.top = (b.top + (b.height - h) / 2) + 'px';
+        } else {                                          // no room: stack next to the badge
+          s.style.left = Math.max(GAP, Math.min(b.right - w, innerWidth - w - GAP)) + 'px';
+          var card = document.querySelector('#iubenda-cs-banner .iubenda-cs-content');
+          var c = card && card.getBoundingClientRect();
+          var above = c && c.height ? b.top < c.top + c.height / 2 : b.top + b.height / 2 > innerHeight / 2;
+          s.style.top = (above ? b.top - GAP - h : b.bottom + GAP) + 'px';
+        }
+      }
+      addEventListener('resize', place);
+      setInterval(place, 300);
+    })();
+  </script>
 </body>
 </html>
 ```
 
 Replace `CONFIG_JSON` with the flattened configuration, and `SITE_ID`, `POLICY_ID`, `SITE_URL` with
-the site's values. `LANG` is the language code, except in `multiple_languages`, which takes the code
+the site's values. Leave the second note word for word (it was agreed with iubenda legal); if the
+preview is not in English, add a faithful translation after it. Translate the concept strip as
+described in "The concept strip is mandatory". `LANG` is the language code, except in `multiple_languages`, which takes the code
 on a free entitlement and `true` on a paid one; copy whichever the site's own widget shows, or use
 `true` when you cannot tell.
 
@@ -282,3 +476,6 @@ The banner should show the custom colors and the festive captions.
 - **Broken-image icon or alt text showing:** an image was loaded from disk or through JavaScript.
   Inline it or remove it; see "One self-contained file".
 - **A caption cut off by its button:** run the fit check and follow its fix order.
+- **Accept and Reject look different, or a button moves:** run the consent check and make them
+  identical.
+- **No concept strip, or something sits on top of it:** see "The concept strip is mandatory".
