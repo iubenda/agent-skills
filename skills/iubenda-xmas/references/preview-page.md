@@ -341,6 +341,8 @@ every caption yourself: no script can tell whether "Sleigh, yes please!" says wh
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Keep: blocks the Cookie Solution's usage statistics, so the preview does not count as views and consents on the real site. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Christmas banner preview</title>
 <style>
@@ -453,6 +455,18 @@ customization unless that was actually determined** — the preview is shown to 
 - Free: `Preview. This banner uses <strong>Full customization</strong>, which this site's plan does not include.`
 - Confirmed to include it: `Preview. This banner uses <strong>Full customization</strong>, which this site's plan includes.`
 - Unknown: `Preview. This banner uses <strong>Full customization</strong>. Check your plan in the dashboard to see whether it is included.`
+
+## The preview sends no statistics
+
+Loaded normally, the Cookie Solution reports usage statistics to `idb.iubenda.com/csdata` under the
+site's cookie policy id: one call when the page loads and one for every choice made in the banner.
+From a preview those would be counted as real views and consents in the site's dashboard. The
+template's `Content-Security-Policy` meta tag (`connect-src 'none'`) blocks them; the script and the
+banner load normally. Verified on 2026-12-09: both calls blocked, banner, badge, strip and consent
+checks unaffected.
+
+Keep that tag in every preview, and do not add a `fetch`, beacon or other call that sends anything
+from the page. The page only loads the Cookie Solution script; nothing leaves it.
 
 ## Open it in a real browser
 

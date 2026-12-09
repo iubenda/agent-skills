@@ -388,7 +388,7 @@ Two lines, no more:
 Then close on what `get_pricing_package` returned:
 
 - **Free plan:** their plan does not include Full customization, so this banner cannot go on their
-  site as it is. Upgrading unlocks it, and so does winning the contest.
+  site as it is. Full customization is included in higher plans.
 - **Paid plan confirmed to include it:** they can have a festive look for real. Applying it is a
   separate step through the `iubenda` skill or the dashboard, and it replaces their current Cookie
   Solution configuration, which this skill will not do for them. Offer it only for a banner that
