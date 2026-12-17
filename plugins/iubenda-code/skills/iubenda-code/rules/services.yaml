@@ -1,0 +1,772 @@
+# Draft code signals researched 2026-11-05. Matching semantics: specs v3 section 5.2.
+# Top-level list; preserve the portable v2 rule shape. Arrays are literal candidates, not regexes.
+# Empty resource arrays mean no researched signal for that kind, not proof of absence.
+# Package/call candidates require source context; snippets are illustrative fragments.
+# true consent values are conservative review defaults; null requires contextual assessment.
+# Exclusions apply per candidate. CMP presence never suppresses an independent integration.
+# No detection engine or consent-timing certification is implemented by this file.
+
+- key: google-analytics-4
+  name: Google Analytics 4
+  iubenda_service_id: 2110
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Analytics
+  requires_consent: true
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - www.googletagmanager.com/gtag/js
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url:
+    - www.google-analytics.com/g/collect
+    - www.google-analytics.com/mp/collect
+    - region1.google-analytics.com/g/collect
+    - region1.google-analytics.com/mp/collect
+    image_src: []
+    packages:
+    - react-ga4
+    - vue-gtag
+    - '@next/third-parties'
+    sdk_init:
+    - gtag('config',
+    - gtag("config",
+    - ReactGA.initialize(
+    - configure(
+    - app.use(VueGtag,
+    code:
+    - GoogleAnalytics
+    - gaId=
+    - measurement_id
+    - 'tagId:'
+    - 'config: { id:'
+  match_guidance: Confirm a G- measurement ID passed to gtag config or its loader, an imported GA4 wrapper
+    initialized with a resolved measurement ID, a GoogleAnalytics component with gaId, or a GA4 collection
+    request carrying measurement_id/tid. A GT- Google tag ID requires destination resolution; AW-/DC-/UA- IDs
+    do not identify GA4. Track environment-variable configuration without requiring a literal ID.
+  exclude_if:
+  - condition: Only gtag consent default/update calls, a gtag queue stub, dataLayer initialization, or iubenda
+      consent events are present; no independent GA4 configuration is found.
+    action: insufficient_evidence
+  - condition: A generic Google tag loader, GTM container, or shared @next/third-parties dependency is the
+      only evidence.
+    action: insufficient_evidence
+  - condition: Matching code originates inside an iubenda-owned embed or vendored CMP implementation, rather
+      than application measurement configuration.
+    action: ignore_candidate
+  examples:
+  - kind: browser
+    snippet: |-
+      <script async src="https://www.googletagmanager.com/gtag/js?id=G-EXAMPLE"></script>
+      <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){ dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-EXAMPLE');
+      </script>
+  - kind: vue
+    snippet: |-
+      import { configure } from 'vue-gtag';
+      configure({ tagId: 'G-EXAMPLE' });
+  - kind: react
+    snippet: |-
+      import ReactGA from 'react-ga4';
+      ReactGA.initialize('G-EXAMPLE');
+  sources:
+  - https://developers.google.com/tag-platform/gtagjs
+  - https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference
+  - https://matteo-gabriele.gitbook.io/vue-gtag
+  - https://github.com/codler/react-ga4
+  - https://nextjs.org/docs/app/guides/third-party-libraries
+  - https://www.iubenda.com/en/help/185529-google-consent-mode-troubleshooting-guide-2/
+  notes: 'Consent flag is a conservative review default, not a legal determination. Consent-only CMP calls
+    cannot identify GA4. Additional enabled GA features may require separate clauses, including granular location/device
+    collection #2343.'
+- key: google-tag-manager
+  name: Google Tag Manager
+  iubenda_service_id: 197
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Tag management
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - www.googletagmanager.com/gtm.js
+    iframe_src:
+    - www.googletagmanager.com/ns.html
+    link_href: []
+    css_url: []
+    request_url: []
+    image_src: []
+    packages:
+    - '@next/third-parties'
+    sdk_init:
+    - dataLayer.push(
+    code:
+    - gtm.start
+    - gtm.js
+    - GoogleTagManager
+    - gtmId=
+  match_guidance: Require a gtm.js/ns.html loader with a GTM- container ID, a bound GoogleTagManager component
+    with gtmId, or an executed dynamic loader reconstructing that URL. gtm.start strengthens a loader match;
+    dataLayer.push alone does not identify GTM. Inspect third-party tags independently.
+  exclude_if:
+  - condition: Only gtag.js is loaded; its hostname is shared with GTM.
+    action: insufficient_evidence
+  - condition: Only dataLayer, gtag consent calls, iubenda_gtm_consent_event, emitGtmEvents or CMP callback
+      code is present.
+    action: insufficient_evidence
+  - condition: The shared Next.js package has no imported and used GoogleTagManager component.
+    action: insufficient_evidence
+  examples:
+  - kind: browser
+    snippet: |-
+      <script src="https://www.googletagmanager.com/gtm.js?id=GTM-EXAMPLE"></script>
+      <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-EXAMPLE"></iframe></noscript>
+  - kind: next
+    snippet: |-
+      import { GoogleTagManager } from '@next/third-parties/google';
+      <GoogleTagManager gtmId="GTM-EXAMPLE" />
+  sources:
+  - https://developers.google.com/tag-platform/devguides/existing
+  - https://nextjs.org/docs/app/guides/third-party-libraries
+  - https://www.iubenda.com/en/help/185529-google-consent-mode-troubleshooting-guide-2/
+  notes: Consent depends on tags and data flows configured inside the container. Static code cannot enumerate
+    a remote container's tags, but its public gtm.js can be fetched (detection.md, "Tag manager containers"). Server-side containers use separate catalog entries and can use first-party
+    endpoints.
+  catalog_variants:
+  - id: 3234
+    name: Server-Side Google Tag Manager (Self-Hosted)
+    pro_only: false
+    select_when: Server-side container configured and managed by the operator; disclose underlying third-party
+      infrastructure where used.
+  - id: 3233
+    name: Server-Side Google Tag Manager (Third-Party Hosted)
+    pro_only: false
+    select_when: Third-party-hosted server-side container; disclose hosting provider and downstream services.
+- key: google-fonts
+  name: Google Fonts
+  iubenda_service_id: 335
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Displaying content from external platforms
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - ajax.googleapis.com/ajax/libs/webfont/
+    iframe_src: []
+    link_href:
+    - fonts.googleapis.com/css
+    - fonts.googleapis.com/css2
+    css_url:
+    - fonts.googleapis.com/css
+    - fonts.gstatic.com/s/
+    request_url: []
+    image_src: []
+    packages:
+    - webfontloader
+    sdk_init:
+    - WebFont.load(
+    code:
+    - WebFontConfig
+    - 'google:'
+    - 'families:'
+  match_guidance: Require a remote Google Fonts stylesheet/font request in a used link, CSS @import/url, or
+    WebFont loader with the google provider configured. Resolve assembled family URLs and imports. Preconnect/dns-prefetch
+    are connection hints only.
+  exclude_if:
+  - condition: Only preconnect/dns-prefetch to fonts.googleapis.com or fonts.gstatic.com is present.
+    action: insufficient_evidence
+  - condition: Only a font-family name, local font file, @fontsource package, or next/font/google build-time
+      fetch is present; no browser request to Google is evidenced.
+    action: insufficient_evidence
+  - condition: webfontloader is configured exclusively for a non-Google provider.
+    action: insufficient_evidence
+  examples:
+  - kind: html
+    snippet: <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&display=swap">
+  - kind: css
+    snippet: '@import url(''https://fonts.googleapis.com/css2?family=Roboto'');'
+  - kind: loader
+    snippet: |-
+      import WebFont from 'webfontloader';
+      WebFont.load({ google: { families: ['Roboto'] } });
+  sources:
+  - https://developers.google.com/fonts/docs/css2
+  - https://github.com/typekit/webfontloader
+  - https://github.com/fontsource/fontsource
+  notes: The Maps/Fonts catalog hints make consent dependent on API/implementation. An iubenda-owned UI fetching
+    fonts is not evidence the application's own fonts configuration uses Google; attribute the initiating component.
+- key: youtube
+  name: YouTube Video Widget
+  iubenda_service_id: 179
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Displaying content from external platforms
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - www.youtube.com/iframe_api
+    - www.youtube.com/player_api
+    iframe_src:
+    - www.youtube.com/embed/
+    - www.youtube-nocookie.com/embed/
+    link_href: []
+    css_url: []
+    request_url: []
+    image_src: []
+    packages:
+    - youtube-player
+    - '@next/third-parties'
+    sdk_init:
+    - new YT.Player(
+    - YouTubePlayer(
+    code:
+    - onYouTubeIframeAPIReady
+    - YouTubeEmbed
+    - videoid=
+  match_guidance: 'Require an embedded-player iframe, a used player constructor bound to YouTube, or an imported
+    YouTubeEmbed component. For youtube-nocookie.com select the privacy-enhanced catalog variant instead of
+    automatically using #179. Lazy embeds are still integrations; report the trigger.'
+  exclude_if:
+  - condition: Only an anchor to youtube.com/watch or youtu.be is present, with no embedded player.
+    action: insufficient_evidence
+  - condition: Only a thumbnail, API type declaration, or shared package is present.
+    action: insufficient_evidence
+  examples:
+  - kind: iframe
+    snippet: <iframe src="https://www.youtube.com/embed/VIDEO_ID" title="Video"></iframe>
+  - kind: privacy-enhanced
+    snippet: <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="Video"></iframe>
+  - kind: sdk
+    snippet: |-
+      function onYouTubeIframeAPIReady() {
+        new YT.Player('player', { videoId: 'VIDEO_ID' });
+      }
+  sources:
+  - https://developers.google.com/youtube/iframe_api_reference
+  - https://support.google.com/youtube/answer/171780
+  - https://github.com/gajus/youtube-player
+  - https://nextjs.org/docs/app/guides/third-party-libraries
+  notes: Privacy-enhanced mode is a distinct implementation, not evidence that all consent or disclosure questions
+    are resolved.
+  catalog_variants:
+  - id: 493
+    name: YouTube Video Widget (Privacy Enhanced Mode)
+    pro_only: false
+    select_when: The actual player uses youtube-nocookie.com or an equivalent verified privacy-enhanced configuration.
+- key: google-maps
+  name: Google Maps Widget
+  iubenda_service_id: 178
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Displaying content from external platforms
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - maps.googleapis.com/maps/api/js
+    iframe_src:
+    - www.google.com/maps/embed
+    - maps.google.com/maps
+    link_href: []
+    css_url: []
+    request_url: []
+    image_src:
+    - maps.googleapis.com/maps/api/staticmap
+    packages:
+    - '@googlemaps/js-api-loader'
+    - '@next/third-parties'
+    sdk_init:
+    - google.maps.importLibrary(
+    - new google.maps.Map(
+    - setOptions(
+    - importLibrary(
+    code:
+    - GoogleMapsEmbed
+    - <gmp-map
+    - google.maps.__ib__
+  match_guidance: Require a used Google map iframe, a Maps JavaScript API loader/constructor, or imported GoogleMapsEmbed.
+    Resolve imports for generic setOptions/importLibrary names. For maps.google.com/maps require output=embed.
+    A static map image identifies Google Maps use but needs catalog-scope review.
+  exclude_if:
+  - condition: Only an outbound maps link, directions link, place coordinates, googleapis hostname, or shared
+      package is present.
+    action: insufficient_evidence
+  - condition: Generic importLibrary or Map symbols are not bound to Google's Maps SDK.
+    action: insufficient_evidence
+  examples:
+  - kind: iframe
+    snippet: <iframe src="https://www.google.com/maps/embed/v1/place?key=EXAMPLE&q=Rome" title="Map"></iframe>
+  - kind: sdk
+    snippet: |-
+      import { setOptions, importLibrary } from '@googlemaps/js-api-loader';
+      setOptions({ key: 'EXAMPLE' });
+      const { Map } = await importLibrary('maps');
+      new Map(document.getElementById('map'), { center: { lat: 41.9, lng: 12.5 }, zoom: 10 });
+  sources:
+  - https://developers.google.com/maps/documentation/javascript/load-maps-js-api
+  - https://developers.google.com/maps/documentation/embed/embedding-map
+  notes: Do not assume every Maps Platform API maps to the widget clause. Consent and disclosure depend on
+    API/implementation. google maps hosts are not GA4 signals.
+- key: google-recaptcha
+  name: Google reCAPTCHA
+  iubenda_service_id: 289
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Spam and bots protection
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - www.google.com/recaptcha/api.js
+    - www.recaptcha.net/recaptcha/api.js
+    - www.google.com/recaptcha/enterprise.js
+    - www.recaptcha.net/recaptcha/enterprise.js
+    iframe_src:
+    - www.google.com/recaptcha/api2/
+    - www.recaptcha.net/recaptcha/api2/
+    link_href: []
+    css_url: []
+    request_url:
+    - www.google.com/recaptcha/api/siteverify
+    image_src: []
+    packages:
+    - vue-recaptcha
+    - vue-recaptcha-v3
+    - recaptcha-v3
+    sdk_init:
+    - grecaptcha.render(
+    - grecaptcha.execute(
+    - grecaptcha.enterprise.render(
+    - grecaptcha.enterprise.execute(
+    - app.use(VueReCaptcha,
+    code:
+    - g-recaptcha
+    - data-sitekey
+    - useReCaptcha(
+  match_guidance: Confirm an enabled widget, loader, imported Vue plugin initialization, or server-side verification
+    call. Recognize v2, v3 and enterprise variants, but review catalog scope for enterprise rather than silently
+    asserting equivalence.
+  exclude_if:
+  - condition: Only a generic CAPTCHA component or non-Google hCaptcha/Turnstile implementation is present.
+    action: insufficient_evidence
+  - condition: The signal is only inside third-party/CMP code or an allowlist rather than the application's
+      own integration.
+    action: insufficient_evidence
+  examples:
+  - kind: v2
+    snippet: |-
+      <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+      <div class="g-recaptcha" data-sitekey="EXAMPLE"></div>
+  - kind: v3
+    snippet: 'grecaptcha.ready(() => grecaptcha.execute(''EXAMPLE'', { action: ''submit'' }));'
+  - kind: vue
+    snippet: |-
+      import { VueReCaptcha } from 'vue-recaptcha-v3';
+      app.use(VueReCaptcha, { siteKey: 'EXAMPLE' });
+  sources:
+  - https://developers.google.com/recaptcha/docs/display
+  - https://developers.google.com/recaptcha/docs/v3
+  - https://developers.google.com/recaptcha/docs/faq
+  - https://docs.cloud.google.com/recaptcha/docs/instrument-web-pages-with-checkbox
+  - https://github.com/abinnovision/vue-recaptcha-v3
+  - https://github.com/DanSnow/vue-recaptcha
+  notes: Security/spam protection needs contextual review; detecting it does not establish a consent violation.
+    recaptcha.net is a documented alternative loader host.
+- key: meta-pixel
+  name: Meta ads conversion tracking (Meta pixel)
+  iubenda_service_id: 176
+  catalog_status: verified-2026-11-05
+  pro_only: true
+  purpose: Advertising
+  requires_consent: true
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - connect.facebook.net/
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url:
+    - www.facebook.com/tr/
+    - www.facebook.com/tr?
+    image_src:
+    - www.facebook.com/tr/
+    - www.facebook.com/tr?
+    packages:
+    - react-facebook-pixel
+    sdk_init:
+    - fbq('init',
+    - fbq("init",
+    - ReactPixel.init(
+    code:
+    - fbevents.js
+    - fbq('track',
+    - fbq("track",
+    - ReactPixel.pageView(
+  match_guidance: For connect.facebook.net require the fbevents.js path (including locale). Confirm fbq init
+    with pixel ID, a pixel beacon with id/ev, or an imported ReactPixel initialization. Generic Facebook SDK
+    loading is a different integration.
+  exclude_if:
+  - condition: Only fbq consent grant/revoke stubs or iubenda callbacks exist, without an independent pixel
+      loader, initialization or beacon.
+    action: insufficient_evidence
+  - condition: Only a Facebook page link, share/login SDK, or generic connect.facebook.net URL exists.
+    action: insufficient_evidence
+  examples:
+  - kind: browser
+    snippet: |-
+      // After the Pixel loader has defined fbq:
+      fbq('init', 'PIXEL_ID');
+      fbq('track', 'PageView');
+  - kind: loader
+    snippet: <script src="https://connect.facebook.net/en_US/fbevents.js"></script>
+  - kind: react
+    snippet: |-
+      import ReactPixel from 'react-facebook-pixel';
+      ReactPixel.init('PIXEL_ID');
+      ReactPixel.pageView();
+  sources:
+  - https://github.com/zsajjad/react-facebook-pixel/blob/master/src/index.js
+  - https://github.com/zsajjad/react-facebook-pixel
+  notes: Meta's developer page could not be fetched (429); loader/init signals were verified against the wrapper
+    maintainer's source. A consent grant call alone is not proof of a configured pixel.
+- key: microsoft-clarity
+  name: Microsoft Clarity
+  iubenda_service_id: 2054
+  catalog_status: verified-2026-11-05
+  pro_only: true
+  purpose: Heat mapping and session recording
+  requires_consent: true
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - www.clarity.ms/tag/
+    - clarity.ms/tag/
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url: []
+    image_src: []
+    packages:
+    - '@microsoft/clarity'
+    - clarity-js
+    sdk_init:
+    - Clarity.init(
+    - clarity.init(
+    - clarity.start(
+    code:
+    - window.clarity
+    - clarity('identify',
+    - clarity("identify",
+    - clarity('event',
+    - clarity("event",
+  match_guidance: Confirm the clarity.ms/tag project loader or @microsoft/clarity initialization with project
+    ID. clarity-js is the underlying open-source instrumentation; inspect its configured upload destination
+    before mapping it to Microsoft's hosted service.
+  exclude_if:
+  - condition: Only a consent/consentv2 queue stub, data-clarity-mask attribute, or iubenda callback exists
+      without hosted project configuration.
+    action: insufficient_evidence
+  - condition: Self-hosted clarity-js instrumentation does not send data to Microsoft's service.
+    action: review_catalog_mapping
+  examples:
+  - kind: loader
+    snippet: |-
+      const script = document.createElement('script');
+      script.src = 'https://www.clarity.ms/tag/PROJECT_ID';
+      document.head.appendChild(script);
+  - kind: npm
+    snippet: |-
+      import Clarity from '@microsoft/clarity';
+      Clarity.init('PROJECT_ID');
+  sources:
+  - https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-setup
+  - https://www.npmjs.com/package/@microsoft/clarity
+  - https://github.com/microsoft/clarity
+  - https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-api
+  notes: Project identifiers can come from environment variables. The open-source recording library and Microsoft's
+    hosted product are not interchangeable catalog evidence.
+- key: hotjar
+  name: Hotjar Heat Maps and Recordings
+  iubenda_service_id: 538
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Heat mapping and session recording
+  requires_consent: true
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - static.hotjar.com/c/hotjar-
+    - script.hotjar.com/modules.
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url: []
+    image_src: []
+    packages:
+    - '@hotjar/browser'
+    sdk_init:
+    - Hotjar.init(
+    code:
+    - _hjSettings
+    - 'hjid:'
+    - 'hjsv:'
+    - hj('identify',
+    - hj("identify",
+    - hj('event',
+    - hj("event",
+  match_guidance: 'Confirm an executed Hotjar loader with hjid/hjsv or imported @hotjar/browser initialization.
+    The generic loader identifies Hotjar, but the enabled product/feature must be checked before choosing #538
+    rather than another Hotjar clause.'
+  exclude_if:
+  - condition: Only a declared hj queue, consent callback, CSP allowlist, or example configuration is present.
+    action: insufficient_evidence
+  - condition: Hotjar use is established but heat maps/recordings versus surveys/feedback cannot be determined.
+    action: review_catalog_mapping
+  examples:
+  - kind: loader-fragment
+    snippet: |-
+      window._hjSettings = { hjid: 123456, hjsv: 6 };
+      const script = document.createElement('script');
+      script.src = 'https://static.hotjar.com/c/hotjar-' + window._hjSettings.hjid + '.js?sv=' + window._hjSettings.hjsv;
+      document.head.appendChild(script);
+  - kind: npm
+    snippet: |-
+      import Hotjar from '@hotjar/browser';
+      Hotjar.init(123456, 6);
+  sources:
+  - https://github.com/hotjar/hotjar-js
+  - https://github.com/hotjar/hotjar-js/blob/main/src/utils.ts
+  notes: 'Generic Hotjar detection must retain feature uncertainty. Do not assume #538 covers every Hotjar
+    product.'
+  catalog_variants:
+  - id: 535
+    name: Hotjar Poll & Survey Widgets
+    pro_only: false
+    select_when: Embedded poll/survey widgets.
+  - id: 536
+    name: Hotjar Form Analysis and Conversion Funnels
+    pro_only: false
+    select_when: Form analysis/conversion funnels.
+  - id: 537
+    name: Hotjar Recruit User Testers
+    pro_only: false
+    select_when: User tester recruitment.
+  - id: 844
+    name: Hotjar surveys
+    pro_only: false
+    select_when: Online survey management.
+- key: vercel-analytics
+  name: Vercel Web Analytics
+  iubenda_service_id: null
+  catalog_status: unresolved
+  pro_only: null
+  purpose: Analytics
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - /_vercel/insights/script.js
+    - va.vercel-scripts.com/v1/script.js
+    - va.vercel-scripts.com/v1/script.debug.js
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url:
+    - /_vercel/insights/view
+    - /_vercel/insights/event
+    image_src: []
+    packages:
+    - '@vercel/analytics'
+    sdk_init:
+    - inject(
+    - injectAnalytics(
+    code:
+    - '@vercel/analytics/vue'
+    - '@vercel/analytics/react'
+    - '@vercel/analytics/next'
+    - '@vercel/analytics/svelte'
+    - <Analytics
+    - window.va
+    - window.vaq
+    - 'webAnalytics:'
+    - 'enabled: true'
+    - 'modules:'
+  match_guidance: Require an imported and rendered Analytics component, a bound inject call from @vercel/analytics,
+    or a Web Analytics script/collection endpoint. Relative paths apply to the application's own origin. Custom
+    scriptSrc/endpoint/basePath and Resilient Intake can use different first-party routes. An explicitly enabled
+    @vercel/analytics Nuxt module or Astro adapter webAnalytics.enabled setting also establishes configuration;
+    generic modules/enabled keys alone do not.
+  exclude_if:
+  - condition: 'Only vercel.json, a .vercel directory, a vercel.app hostname, deployment on Vercel, or Vercel
+      hosting clause #2482 is found.'
+    action: insufficient_evidence
+  - condition: Only @vercel/speed-insights or /_vercel/speed-insights/ is present.
+    action: insufficient_evidence
+  - condition: An unbound Analytics component or inject function belongs to another library.
+    action: insufficient_evidence
+  examples:
+  - kind: vue
+    snippet: |-
+      <script setup>
+      import { Analytics } from '@vercel/analytics/vue';
+      </script>
+      <template><Analytics /></template>
+  - kind: generic
+    snippet: |-
+      import { inject } from '@vercel/analytics';
+      inject();
+  sources:
+  - https://vercel.com/docs/analytics/quickstart
+  - https://vercel.com/docs/analytics/package
+  - https://github.com/vercel/analytics
+  notes: 'Catalog mapping remains unresolved. Emit a detected-but-unmapped finding and never propose create_site_pcp_service
+    with #2482 as an analytics substitute. Package/first-party script detection remains useful without a catalog
+    ID.'
+- key: stripe
+  name: Stripe
+  iubenda_service_id: 84
+  catalog_status: verified-2026-11-05
+  pro_only: true
+  purpose: Handling payments
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - js.stripe.com/
+    iframe_src:
+    - js.stripe.com/
+    - hooks.stripe.com/
+    link_href:
+    - buy.stripe.com/
+    - checkout.stripe.com/
+    css_url: []
+    request_url:
+    - api.stripe.com/v1/
+    image_src: []
+    packages:
+    - '@stripe/stripe-js'
+    - stripe
+    sdk_init:
+    - loadStripe(
+    - Stripe(
+    - new Stripe(
+    code:
+    - stripe.elements(
+    - stripe.confirmPayment(
+    - stripe.checkout.sessions.create(
+    - stripe.paymentIntents.create(
+  match_guidance: Confirm a bound Stripe SDK initialization, payment API call, Stripe.js load or an active
+    payment/checkout link. Script paths are versioned; match js.stripe.com host rather than only /v3. Distinguish
+    server payment handling from browser script loading.
+  exclude_if:
+  - condition: Only a Stripe logo, documentation reference, unused test fixture, or unbound Stripe symbol exists.
+    action: insufficient_evidence
+  - condition: Stripe's embedded fraud protection loads a CAPTCHA; do not attribute it as a separately configured
+      application reCAPTCHA integration.
+    action: review_initiator
+  examples:
+  - kind: browser
+    snippet: |-
+      import { loadStripe } from '@stripe/stripe-js';
+      const stripe = await loadStripe('pk_test_EXAMPLE');
+  - kind: node
+    snippet: |-
+      import Stripe from 'stripe';
+      const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+      await stripe.checkout.sessions.create(checkoutOptions);
+  - kind: payment-link
+    snippet: <a href="https://buy.stripe.com/EXAMPLE">Pay</a>
+  sources:
+  - https://github.com/stripe/stripe-js
+  - https://github.com/stripe/stripe-node
+  - https://docs.stripe.com/js/including
+  notes: Payment handling/fraud prevention needs contextual assessment rather than a blanket consent assertion.
+    The catalog also suggests the Selling goods and services online clause. Examples use placeholders only.
+- key: sentry
+  name: Sentry
+  iubenda_service_id: 356
+  catalog_status: verified-2026-11-05
+  pro_only: false
+  purpose: Infrastructure monitoring
+  requires_consent: null
+  status: draft
+  researched_at: '2026-11-05'
+  signals:
+    script_src:
+    - browser.sentry-cdn.com/
+    - js.sentry-cdn.com/
+    iframe_src: []
+    link_href: []
+    css_url: []
+    request_url:
+    - ingest.sentry.io/
+    - ingest.us.sentry.io/
+    - ingest.de.sentry.io/
+    image_src: []
+    packages:
+    - '@sentry/vue'
+    - '@sentry/browser'
+    - '@sentry/react'
+    - '@sentry/nextjs'
+    - '@sentry/node'
+    sdk_init:
+    - Sentry.init(
+    code:
+    - 'dsn:'
+    - SENTRY_DSN
+    - VITE_SENTRY_DSN
+    - Sentry.captureException(
+    - Sentry.replayIntegration(
+    - replaysSessionSampleRate
+    - replaysOnErrorSampleRate
+    - 'tunnel:'
+  match_guidance: Confirm an imported runtime SDK initialized with a nonempty/resolved DSN, or a Sentry loader/transport.
+    DSN host patterns can have an o<org> subdomain and a self-hosted Sentry instance or first-party tunnel
+    can hide the hosted ingest domain. Assess enabled error monitoring, tracing and replay separately.
+  exclude_if:
+  - condition: Only @sentry/vite-plugin, @sentry/cli, source-map upload, build metadata, data-sentry attributes,
+      or type imports are present.
+    action: insufficient_evidence
+  - condition: A generic dsn/init name is not bound to a Sentry runtime SDK.
+    action: insufficient_evidence
+  - condition: Runtime initialization is disabled or the DSN resolves to an empty value in the reviewed deployment.
+    action: inactive_integration
+  examples:
+  - kind: vue
+    snippet: |-
+      import * as Sentry from '@sentry/vue';
+      Sentry.init({ app, dsn: import.meta.env.VITE_SENTRY_DSN });
+  - kind: replay-context
+    snippet: |-
+      Sentry.init({
+        app,
+        dsn: import.meta.env.VITE_SENTRY_DSN,
+        integrations: [Sentry.replayIntegration()],
+        replaysSessionSampleRate: 0.1
+      });
+  sources:
+  - https://docs.sentry.io/platforms/javascript/guides/vue/
+  - https://github.com/getsentry/sentry-javascript/tree/develop/packages/vue
+  - https://github.com/getsentry/sentry-javascript
+  notes: Consent depends on configuration and purpose. Session replay and sendDefaultPii/user-identification
+    settings merit separate findings. A self-hosted SDK must be mapped against the actual processor rather
+    than automatically treated as hosted Sentry.

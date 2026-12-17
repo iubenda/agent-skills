@@ -13,6 +13,7 @@ and the assistant takes care of the rest.
 | Skill | What it does | Try asking |
 |---|---|---|
 | [`iubenda`](plugins/iubenda/skills/iubenda) | The main skill for everyday iubenda tasks: your sites, privacy and cookie policy, cookie banner, terms and conditions, site scans and plans. Comes as a Claude Code plugin with the iubenda MCP server. | "Scan my site and tell me what's missing from my privacy policy" |
+| [`iubenda-code`](plugins/iubenda-code/skills/iubenda-code) | For developers. Checks a code repository or a merge request for trackers and third-party services, compares them with your privacy and cookie policy, fixes the code and matches the cookie banner to your design. Changes to your iubenda account go through the `iubenda` skill. Comes as a Claude Code plugin that installs `iubenda` too. | "/iubenda-code review main" |
 | [`iubenda-xmas`](skills/iubenda-xmas) | 🎄 Seasonal, removed when the campaign ends. Turns your real cookie banner into a Christmas version and shows you a preview you can share. | "Give my cookie banner a Christmas look" |
 
 Every skill needs an iubenda account and the iubenda MCP server. If you don't have an account yet,
@@ -28,6 +29,23 @@ Add this repository as a plugin marketplace, then install the `iubenda` plugin:
 ```
 
 The plugin also connects the iubenda MCP server. Type `/mcp` and sign in with your iubenda account.
+
+For work in a code repository, install `iubenda-code`. It installs the `iubenda` plugin too, so this one
+command is enough:
+
+```sh
+/plugin install iubenda-code@iubenda
+```
+
+Then, inside the repository:
+
+| Command | What it does |
+|---|---|
+| `/iubenda-code setup` | Links the repository to its iubenda site, reports what's missing, fixes the code you pick and hands the account changes to the `iubenda` skill |
+| `/iubenda-code review` | Checks your changes against the default branch (or `review <branch>`, `review <MR or PR>`) before you merge |
+| `/iubenda-code style` | Matches the cookie banner to your site's design, with a local preview |
+
+Changes to your iubenda account apply to the live site right away. Each one is shown and confirmed first.
 
 Seasonal skills like `iubenda-xmas` aren't part of the plugin. Add them with `npx skills` or by hand,
 as described below.
@@ -80,6 +98,9 @@ Copy a skill's folder into your assistant's skills folder, for example `~/.claud
 git clone https://github.com/iubenda/agent-skills.git
 cp -R agent-skills/plugins/iubenda/skills/iubenda ~/.claude/skills/
 ```
+
+`iubenda-code` needs the `iubenda` skill as well: copy `agent-skills/plugins/iubenda-code/skills/iubenda-code`
+next to it.
 
 ## Ask away
 

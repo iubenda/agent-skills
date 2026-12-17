@@ -101,7 +101,14 @@ The privacy and cookie policy takes its laws from the site, not from the banner:
 | `invalidateConsentWithoutLog` | `true` / `false` |
 | `banner.acceptButtonDisplay`, `banner.rejectButtonDisplay`, `banner.customizeButtonDisplay`, `banner.closeButtonDisplay`, `banner.closeButtonRejects` | `true` / `false` |
 | `banner.position` | `top`, `bottom`, `float-top-left`, `float-top-right`, `float-top-center`, `float-bottom-left`, `float-bottom-right`, `float-bottom-center`, `float-center` |
-| `banner.backgroundColor`, `banner.textColor`, `banner.acceptButtonColor` | colour, e.g. `"#222222"` |
+| `banner.backgroundOverlay` | `true` / `false`: darkens the rest of the page while the banner shows |
+| `floatingPreferencesButtonRound` | `true` / `false` (top level, not inside `banner`) |
+| `banner.backgroundColor`, `banner.textColor`, `banner.linksColor` | colour, e.g. `"#222222"`. An empty `linksColor` uses the text colour |
+| `banner.acceptButtonColor`, `banner.acceptButtonCaptionColor`, `banner.rejectButtonColor`, `banner.rejectButtonCaptionColor`, `banner.customizeButtonColor`, `banner.customizeButtonCaptionColor` | colour: the button's background and its text |
+| `banner.brandBackgroundColor`, `banner.brandTextColor` | colour of the banner's header (behind the logo) |
+| `floatingPreferencesButtonColor`, `floatingPreferencesButtonCaptionColor` | colour of the privacy widget button and its icon or text (top level, not inside `banner`) |
+| `banner.fontSizeBody` | size, e.g. `"16px"`. Ignored when `banner.fontSize` is set: if the configuration has `fontSize`, say so before changing `fontSizeBody` |
+| `banner.logo` | an `https` URL (or base64) of the image in the banner's header. A white SVG on a transparent background works best |
 | `banner.acceptButtonCaption`, `banner.rejectButtonCaption`, `banner.customizeButtonCaption`, `banner.content` | text, all languages |
 | `i18n` | per-language text: `{"<language code>": {"<component>": {"<string name>": "<text>"}}}`, names from the public strings file |
 
@@ -110,3 +117,14 @@ For anything else, check the public guide linked at the top before answering.
 ## A good banner, in short
 
 When reviewing or creating, check that visitors can refuse as easily as accept (a Reject button, or a close button that rejects), choose per purpose, and change their choice later. Report a missing Reject as something to fix.
+
+## When the banner doesn't appear
+
+Check before you explain. Fetch the site's public embed (`https://embeds.iubenda.com/widgets/<uuid>.js`, the `<uuid>` at the end of the site's `dashboard_url`) and read `_iub.csPurposes`:
+
+- **Only `[1]` (strictly necessary):** the banner never shows; visitors see only the floating preferences button. Verified on 2026-12-16 with a fresh browser: `[1]` showed only the button, `[4,3,1]` showed the banner.
+  - Expected when the declared services really need no consent (hosting, a contact form). The banner appears once a service that needs consent is declared.
+  - **Not expected with a tag manager.** If Google Tag Manager (#197) is declared, iubenda treats the container itself as necessary: autoblocking lets it run before any consent (verified 2026-12-17), and the tags inside it run with it. Say so plainly, don't call it expected, and suggest declaring what the container loads (for example Google Analytics 4, #2110): the banner then asks for those purposes. Declaring what a container loads makes the banner ask for those purposes and passes the visitor's choice to Google Consent Mode, but it doesn't stop the container's tags from running before consent. Verified 2026-12-17 with Google's standard GTM snippet and GA4 declared: before consent, GA4 sent a page_view with Consent Mode denied (`gcs=G100`) and set no `_ga` cookies; after Accept it set them. Whether those cookieless pings need consent is a legal question: say what happens, don't decide it. To find out what it loads, ask for the container ID (`GTM-…`, in the site's HTML) and fetch its public configuration, `https://www.googletagmanager.com/gtm.js?id=<GTM-ID>`: a `G-…` ID in it is Google Analytics 4. Don't say you can't see inside the container.
+- **Other purposes too:** the banner should show on a first visit. Then check, in this order: whether the embed is on the page (first in `<head>`), whether a consent choice is already stored (a cookie starting with `_iub_cs-`: try a private window), and whether a content blocker stops `embeds.iubenda.com`.
+
+Say which of these you checked. Don't name a stored choice or a blocker as the cause without having checked it.

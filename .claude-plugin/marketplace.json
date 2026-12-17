@@ -11,6 +11,11 @@
       "name": "iubenda",
       "source": "./plugins/iubenda",
       "description": "Manage your iubenda sites, privacy and cookie policy, cookie banner, terms and conditions, scans and plans. Connects the iubenda MCP server."
+    },
+    {
+      "name": "iubenda-code",
+      "source": "./plugins/iubenda-code",
+      "description": "Privacy and cookie checks for your code: finds trackers and third-party services in a repository or a merge request, compares them with your iubenda policy, fixes the code and matches the cookie banner to your design. Installs the iubenda plugin too."
     }
   ]
 }

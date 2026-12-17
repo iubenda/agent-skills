@@ -37,6 +37,7 @@ list_site_pcp_services {site_id}   # read back
 - Before asking which variant to add, check the plan's service limit (`references/plans.md`).
 - `SERVICE_NOT_ADDED`: usually a missing data type or processing place. Read `get_pcp_service`, choose, and try once more.
 - "Service already added" is not an error.
+- `UPGRADE_REQUIRED`: the plan can't add this service, because its service limit is reached or the service needs a paid plan (`references/plans.md`). Don't retry: say what the plan allows instead.
 - With the US laws on, check each service's US settings (sale, sharing, third party) with the user.
 
 ## Custom services

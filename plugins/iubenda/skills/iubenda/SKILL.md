@@ -48,8 +48,8 @@ The iubenda tools manage a user's sites and their legal documents: the privacy a
 |---|---|
 | Set up a site, change its laws or owner, delete it | `references/sites.md` |
 | Create or change the privacy and cookie policy, add or remove services, languages, links | `references/privacy-policy.md` |
-| Create or change the cookie banner | `references/cookie-banner.md` |
+| Create or change the cookie banner, or find out why it doesn't appear | `references/cookie-banner.md` |
 | Create terms and conditions | `references/terms-and-conditions.md` |
 | Scan a site, or review an existing set-up | `references/scans.md` |
 | Anything that depends on the plan, or an "upgrade required" error | `references/plans.md` |
-| Finish a change another skill handed over: the site for a repository, services found in code, the first banner, banner colours from a design | `references/handoffs.md` |
+| Finish a change another skill handed over: the site for a repository, services found in code or no longer used, the first banner, the banner style from a design | `references/handoffs.md` |

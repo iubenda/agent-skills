@@ -28,12 +28,13 @@ From iubenda's public pricing page:
 | More than one language | Advanced or above |
 | Different banner by visitor location (US, Brazil, Switzerland next to the EU) | Advanced or above |
 | Terms and conditions | Advanced or above |
+| Services the catalogue marks `pro_only?: true` | Essentials or above |
 | Up to 20 services in the policy | Essentials |
 | Up to 30 services | Advanced |
 | Unlimited services | Ultimate |
 | Full removal of iubenda branding | Ultimate |
 
-The Free plan has a smaller service limit. Say "the Free plan's service limit" rather than quoting a number.
+The Free plan has a smaller service limit, and it isn't the same for every free site. Say "the Free plan's service limit" rather than quoting a number. No tool returns it: adding a service over the limit fails with `UPGRADE_REQUIRED`.
 
 ## When the plan doesn't allow it
 
